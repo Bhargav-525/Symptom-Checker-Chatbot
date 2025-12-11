@@ -11,5 +11,8 @@ class RNNModel(nn.Module):
 
     def forward(self, x):
         out, (hn, cn) = self.lstm(x)
-        out = self.fc(out)  # Use the final time step's output
+        # out shape: [batch_size, seq_len, hidden_size] when batch_first=True
+        # Take only the last output from the sequence
+        out = out[:, -1, :] if out.dim() == 3 else out
+        out = self.fc(out)  # Pass through fully connected layer
         return out

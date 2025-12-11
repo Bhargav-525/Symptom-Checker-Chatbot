@@ -1,3 +1,72 @@
+function sendMessage() {
+    const messageInput = document.getElementById('messageInput');
+    const chatMessages = document.getElementById('chatMessages');
+    const text = messageInput.value.trim();
+    
+    if (text === "") {
+        return;
+    }
+
+    // Add user message
+    const userMsg = document.createElement('div');
+    userMsg.className = 'messages__item messages__item--visitor';
+    userMsg.textContent = text;
+    chatMessages.appendChild(userMsg);
+    messageInput.value = '';
+
+    // Scroll to bottom
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+
+    // Send to backend
+    fetch('http://127.0.0.1:5000/predict', {
+        method: 'POST',
+        body: JSON.stringify({ message: text }),
+        mode: 'cors',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+    })
+    .then(r => r.json())
+    .then(r => {
+        const answer = r.answer;
+        let responseText = '';
+
+        if (Array.isArray(answer)) {
+            if (answer[0] === "center") {
+                // Medical center response
+                responseText = 'Here are nearby medical centers for you.';
+            } else if (["greeting", "goodbye", "work", "who", "Thanks", "joke", "name", "age", "gender"].includes(answer[0])) {
+                // Simple text response
+                responseText = Array.isArray(answer[1]) ? answer[1][Math.floor(Math.random() * answer[1].length)] : answer[1];
+            } else if (answer[0] === "not_understand") {
+                responseText = answer[1];
+            } else {
+                // Disease response with description
+                responseText = Array.isArray(answer[1]) ? answer[1][Math.floor(Math.random() * answer[1].length)] : answer[1];
+            }
+        } else {
+            responseText = String(answer);
+        }
+
+        // Add bot message
+        const botMsg = document.createElement('div');
+        botMsg.className = 'messages__item messages__item--operator';
+        botMsg.innerHTML = responseText;
+        chatMessages.appendChild(botMsg);
+
+        // Scroll to bottom
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    })
+    .catch((error) => {
+        console.error('Error:', error);
+        const errorMsg = document.createElement('div');
+        errorMsg.className = 'messages__item messages__item--operator';
+        errorMsg.textContent = 'Sorry, I encountered an error. Please try again.';
+        chatMessages.appendChild(errorMsg);
+    });
+}
+
+// Legacy class for backward compatibility
 class Chatbox {
     constructor() {
         this.args = {
@@ -13,7 +82,10 @@ class Chatbox {
     display() {
         const {openButton, chatBox, sendButton, medicalcentres} = this.args;
 
-        openButton.addEventListener('click', () => this.toggleState(chatBox))
+        // Skip toggle for embedded chat - always visible
+        if (openButton) {
+            openButton.addEventListener('click', () => this.toggleState(chatBox))
+        }
 
         sendButton.addEventListener('click', () => this.onSendButton(chatBox))
 
@@ -56,7 +128,6 @@ class Chatbox {
           })
           .then(r => r.json())
           .then(r => {
-            //let msg2 = { name: "Sam", message1: r.answer[0][0], message11: r.answer[0][1], prob1: r.answer[0][2], message2: r.answer[1][0], message21: r.answer[1][1], prob2: r.answer[1][2], message3: r.answer[2][0], message31: r.answer[2][1], prob3: r.answer[2][2]};
             let msg2 = {name: "Sam", message1: r.answer[0], message2: r.answer[1], message3: r.answer[2], message4: r.answer[3]}
             this.messages.push(msg2);
             this.updateChatText(chatbox)

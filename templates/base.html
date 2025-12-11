@@ -1,214 +1,496 @@
 <!DOCTYPE html>
 <html lang="en">
-<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-<link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='images/botfav.jpg') }}">
-
 <head>
     <meta charset="UTF-8">
-    <title>Medical Assistant</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Medical Symptom Checker - AI Powered Health Analysis</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='images/botfav.jpg') }}">
     <style>
-        .center-container {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-        }
-
-        .container{
-            max-width:500px;
-        }
-
-        .img-fluid {
-            max-width: 50%;
-            height: auto;
-        }
-
-        h1{
-            text-align:center;
-        }
-
-        .card{
-            text-align: center;
-            align-items: center;
-            margin : auto;
-        }
-
-        ol{
-          font-size: 20px ;
-          text-align: left;
-        }
-
-        p{
-            font-size: 25px;
-        }
-
-        .navbar-nav .nav-item {
-          margin-right: 200px; /* Adjust the margin as needed */
-            color:White;
-
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
         }
         
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .navbar {
+            background: rgba(255, 255, 255, 0.95) !important;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: #667eea !important;
+        }
+        
+        .nav-link {
+            font-weight: 500;
+            color: #333 !important;
+            transition: all 0.3s ease;
+            margin: 0 10px;
+        }
+        
+        .nav-link:hover {
+            color: #667eea !important;
+        }
+        
+        /* Hero Section */
+        .hero-section {
+            padding: 80px 20px;
+            text-align: center;
+            color: white;
+        }
+        
+        .hero-title {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+            animation: fadeInDown 0.8s ease;
+        }
+        
+        .hero-subtitle {
+            font-size: 1.3rem;
+            margin-bottom: 40px;
+            opacity: 0.95;
+            animation: fadeInUp 0.8s ease 0.2s both;
+        }
+        
+        /* Info Section */
+        .info-section {
+            max-width: 1100px;
+            margin: -60px auto 80px;
+            padding: 50px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+            animation: slideUp 0.8s ease 0.3s both;
+        }
+        
+        .info-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+        }
+        
+        .info-left {
+            display: flex;
+            justify-content: center;
+            animation: fadeInLeft 0.8s ease;
+        }
+        
+        .info-left svg {
+            filter: drop-shadow(0 10px 30px rgba(102, 126, 234, 0.3));
+        }
+        
+        .info-right {
+            animation: fadeInRight 0.8s ease;
+        }
+        
+        .info-right h2 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: #333;
+        }
+        
+        .info-description {
+            font-size: 1.05rem;
+            color: #666;
+            line-height: 1.8;
+            margin-bottom: 25px;
+        }
+        
+        .info-steps {
+            list-style: none;
+            margin-bottom: 30px;
+        }
+        
+        .info-steps li {
+            padding: 12px 0 12px 35px;
+            position: relative;
+            color: #333;
+            font-weight: 500;
+            margin-bottom: 15px;
+        }
+        
+        .info-steps li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #667eea;
+            font-weight: 800;
+            font-size: 1.3rem;
+        }
+        
+        .cta-button {
+            display: inline-block;
+            padding: 14px 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+        
+        .cta-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.4);
+            color: white;
+        }
+        
+        /* Chat Modal */
+        .chat-modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 9998;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .chat-modal-overlay.active {
+            display: block;
+        }
+        
+        .chat-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 9999;
+            background: white;
+            animation: slideInUp 0.4s ease;
+        }
+        
+        .chat-modal.active {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .chat-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .chat-header-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+        
+        .chat-close-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 5px 15px;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+        
+        .chat-close-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .chatbox__messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 30px;
+            background: #f8f9fa;
+        }
+        
+        .chatbox__footer {
+            padding: 20px;
+            background: white;
+            border-top: 1px solid #eee;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .chatbox__footer input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid #eee;
+            border-radius: 25px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .chatbox__footer input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 10px rgba(102, 126, 234, 0.2);
+        }
+        
+        .send__button {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .send__button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+        
+        .messages__item {
+            margin-bottom: 15px;
+            padding: 12px 18px;
+            border-radius: 15px;
+            max-width: 70%;
+            word-wrap: break-word;
+        }
+        
+        .messages__item--visitor {
+            background: #e8eaf6;
+            color: #333;
+            margin-right: auto;
+        }
+        
+        .messages__item--operator {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            margin-left: auto;
+        }
+        
+        /* Footer */
+        .footer {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+        }
+        
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes slideInUp {
+            from {
+                transform: translateY(100%);
+            }
+            to {
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes fadeInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        @keyframes fadeInRight {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 2.5rem;
+            }
+            
+            .info-content {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+            
+            .info-section {
+                margin: -40px 20px 60px;
+                padding: 30px 20px;
+            }
+            
+            .messages__item {
+                max-width: 85%;
+            }
+        }
     </style>
-    <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="stylesheet" href="style.css" />
-  <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN" crossorigin="anonymous">
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-C6RzsynM9kWDrMNeT87bh95OGNyZPhcTNXj1NW7RuBCsyN/o0jlpcV8Qyq46cDfL" crossorigin="anonymous"></script>
-  <link rel="stylesheet" href="https://demos.creative-tim.com/notus-js/assets/styles/tailwind.css">
-<link rel="stylesheet" href="https://demos.creative-tim.com/notus-js/assets/vendor/@fortawesome/fontawesome-free/css/all.min.css">
-
 </head>
 <body>
-    <nav class="navbar navbar-expand-lg navbar-light bg-light" style="background-color: rgb(89, 238, 189); height:70px; padding:20px; text-align: center;color: white; width: 100%;">
-        <a class="navbar-brand" href="#">Welcome</a>
-        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarText" aria-controls="navbarText" aria-expanded="false" aria-label="Toggle navigation">
-          <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="navbarText">
-          <ul class="navbar-nav mr-auto">
-            <li class="nav-item active">
-              <a class="nav-link" href="#" >Home <span class="sr-only">(current)</span></a>
-            </li>
-            <li class="nav-item">
-              <a class="nav-link" href="#" style="margin-left: -50px;">Features</a>
-            </li>
-            <li class="nav-item">
-              <a class="nav-link" href="#" style="margin-left: -50px;">Contact us</a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link" href="#" style="margin-left: -50px;">Help ?</a>
-            </li>
-            <li class="nav-item">
-              <a class="nav-link" href="/login" style="margin-left: -50px;">Admin login</a>
-            </li>
-          </ul>
-          <span class="navbar-text">
-            
-          </span>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light sticky-top">
+        <div class="container-fluid px-4">
+            <a class="navbar-brand" href="#">🏥 MediCheck</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" href="#">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#">Features</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#">About</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/login">Admin</a></li>
+                </ul>
+            </div>
         </div>
-      </nav>
+    </nav>
 
-      <br><h1 style="font-size:55px; font-weight:bold;">Medical Symptom Checker</h1><br><br>
-    <div class="card" style="width:1250px; height:750px; align-items:center; background-color: aliceblue; padding:20px; border-radius: 50px;">
-    <div class="card-body">   
-    <div class="center-container">
-        <div class="container">
-            <div class="row">
-                <!-- Left Side (Photo) -->
-                <div class="col-md-6">
-                    <img src="./static/images/image1.png" alt="Your Photo" class="img-fluid" style="width:500px; ">
+    <!-- Hero Section -->
+    <div class="hero-section">
+        <h1 class="hero-title">Medical Symptom Checker</h1>
+        <p class="hero-subtitle">AI-Powered Health Analysis in Seconds</p>
+    </div>
+
+    <!-- Info Section -->
+    <div class="container">
+        <div class="info-section">
+            <div class="info-content">
+                <!-- Left Side -->
+                <div class="info-left">
+                    <svg width="250" height="250" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="100" cy="100" r="95" fill="#E8F4F8" stroke="#667eea" stroke-width="2"/>
+                        <rect x="75" y="40" width="50" height="120" fill="#667eea" rx="5"/>
+                        <rect x="40" y="75" width="120" height="50" fill="#667eea" rx="5"/>
+                        <circle cx="140" cy="140" r="25" fill="#28C76F"/>
+                        <path d="M135 140L140 145L150 135" stroke="white" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
                 </div>
                 
-                <!-- Right Side (Text) -->
-                <div class="col-md-6">
-                    <h1 style="font-size:45px; font-weight:100px;">How the Medical Symptom Checker Works</h1><br><br>
-                    <ol type="circle">
-                        <li>Answer questions about yourself and your medical conditions.</li>
-                        <li>Enter your medical symptoms to receive your health analysis.</li><br><br>
-                    </ol>
-                    <p> You can enter your symptoms by clicking the Chatbox and you can get the Accurate Potential Conditions for it 👇</p>
+                <!-- Right Side -->
+                <div class="info-right">
+                    <h2>How It Works</h2>
+                    <p class="info-description">Get accurate health insights powered by advanced AI technology. Our intelligent system analyzes your symptoms and provides personalized medical recommendations.</p>
+                    <ul class="info-steps">
+                        <li><strong>Tell us your name</strong> - Personalized experience</li>
+                        <li><strong>Share your symptoms</strong> - Natural language supported</li>
+                        <li><strong>Get diagnosis</strong> - Accurate disease identification</li>
+                        <li><strong>Find hospitals</strong> - Nearby medical centers</li>
+                    </ul>
+                    <button class="cta-button" onclick="openChat()">Start Chat Now →</button>
                 </div>
             </div>
         </div>
     </div>
-</div>
-</div>
 
- 
-<div class="container">
-    <div class="chatbox">
-        <div class="chatbox__button">
-            <button><img src="{{ url_for('static', filename='images/message.jpg') }}" style="width: 60px; height:50px;"/></button>
+    <!-- Chat Modal -->
+    <div class="chat-modal-overlay" id="chatOverlay"></div>
+    <div class="chat-modal" id="chatModal">
+        <div class="chat-header">
+            <h2 class="chat-header-title">💬 Medical Symptom Checker</h2>
+            <button class="chat-close-btn" onclick="closeChat()">✕</button>
         </div>
-        <div class="chatbox__support">
-            <div class="chatbox__header">
-                <div class="chatbox__image--header">
-                    <img src="{{ url_for('static', filename='images/bot.jpg') }}" alt="image" style="width: 45px; border-radius: 50px;">
-                </div>
-                <div class="chatbox__content--header">
-                    <h4 class="chatbox__heading--header">Symptom checker </h4>
-                    <p class="chatbox__description--header">Hi, Enter symptoms and get a list of potential conditions</p>
-                </div>
-            </div>  
-            <div class="chatbox__messages">
-                <div>
-                  <div class="messages__item messages__item--visitor">Hi, this is a medical chat support.</div>
-                  <div class="messages__item messages__item--visitor">May I know your name.</div>
-                </div>
+        <div class="chatbox__messages" id="chatMessages">
+            <div>
+                <div class="messages__item messages__item--operator">Hi there! Welcome to the Medical Symptom Checker.</div>
+                <div class="messages__item messages__item--operator">Let's start by getting to know you. What's your name?</div>
             </div>
-            <div class="chatbox__footer">
-                <input type="text" placeholder="Write a message...">
-                <button class="chatbox__send--footer send__button">Send</button>
-            </div>
+        </div>
+        <div class="chatbox__footer">
+            <input type="text" id="messageInput" placeholder="Type your message here...">
+            <button class="send__button" onclick="sendMessage()">Send</button>
         </div>
     </div>
-</div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <p>&copy; 2025 Medical Symptom Checker. Made with ❤️ by The Tech Team.</p>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        $SCRIPT_ROOT = {{ request.script_root|tojson }} ;
+        $SCRIPT_ROOT = {{ request.script_root|tojson }};
+        
+        function openChat() {
+            document.getElementById('chatModal').classList.add('active');
+            document.getElementById('chatOverlay').classList.add('active');
+            document.body.style.overflow = 'hidden';
+            document.getElementById('messageInput').focus();
+        }
+        
+        function closeChat() {
+            document.getElementById('chatModal').classList.remove('active');
+            document.getElementById('chatOverlay').classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+        
+        document.getElementById('chatOverlay').addEventListener('click', closeChat);
+        
+        document.getElementById('messageInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
     </script>
     <script type="text/javascript" src="{{ url_for('static', filename='app.js') }}"></script>
-<br><br><br>
-<footer class="relative bg-blueGray-200 pt-8 pb-6">
-  <div class="container mx-auto px-4">
-    <div class="flex flex-wrap text-left lg:text-left">
-      <div class="w-full lg:w-6/12 px-4">
-        <h4 class="text-3xl fonat-semibold text-blueGray-700">Let's keep in touch!</h4>
-        <h5 class="text-lg mt-0 mb-2 text-blueGray-600">
-        </h5>
-        <div class="mt-6 lg:mb-0 mb-6">
-          <button class="bg-white text-lightBlue-400 shadow-lg font-normal h-10 w-10 items-center justify-center align-center rounded-full outline-none focus:outline-none mr-2" type="button">
-            <i class="fab fa-linkedin"></i></button><button class="bg-white text-blue-400 shadow-lg font-normal h-10 w-10 items-center justify-center align-center rounded-full outline-none focus:outline-none mr-2" type="button">
-            <i class="fab fa-facebook-square"></i></button><button class="bg-white text-blue-400 shadow-lg font-normal h-10 w-10 items-center justify-center align-center rounded-full outline-none focus:outline-none mr-2" type="button">
-            <i class="fab fa-github"></i>
-          </button>
-        </div>
-      </div>
-      <div class="w-full lg:w-6/12 px-4">
-        <div class="flex flex-wrap items-top mb-6">
-          <div class="w-full lg:w-4/12 px-4 ml-auto">
-            <span class="block uppercase text-blueGray-500 text-sm font-semibold mb-2">Useful Links</span>
-            <ul class="list-unstyled">
-              <li>
-                <a class="text-blueGray-600 hover:text-blueGray-800 font-semibold block pb-2 text-sm" href="#">About Us</a>
-              </li>
-              <li>
-                <a class="text-blueGray-600 hover:text-blueGray-800 font-semibold block pb-2 text-sm" href="#">Github</a>
-              </li>
-              <li>
-                <a class="text-blueGray-600 hover:text-blueGray-800 font-semibold block pb-2 text-sm" href="#"></a>
-              </li>
-            </ul>
-          </div>
-          <div class="w-full lg:w-4/12 px-4">
-            <span class="block uppercase text-blueGray-500 text-sm font-semibold mb-2">Other Resources</span>
-            <ul class="list-unstyled">
-              <li>
-                <a class="text-blueGray-600 hover:text-blueGray-800 font-semibold block pb-2 text-sm" href="#">Terms &amp; Conditions</a>
-              </li>
-              <li>
-                <a class="text-blueGray-600 hover:text-blueGray-800 font-semibold block pb-2 text-sm" href="#">Privacy Policy</a>
-              </li>
-              <li>
-                <a class="text-blueGray-600 hover:text-blueGray-800 font-semibold block pb-2 text-sm" href="#">Contact Us</a>
-              </li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </div>
-    <hr class="my-6 border-blueGray-300">
-    <div class="flex flex-wrap items-center md:justify-between justify-center">
-      <div class="w-full md:w-4/12 px-4 mx-auto text-center">
-        <div class="text-sm text-blueGray-500 font-semibold py-1">
-          Copyright © <span id="get-current-year">2023</span><a href="https://www.creative-tim.com/product/notus-js" class="text-blueGray-500 hover:text-gray-800" target="_blank"> by
-          <a href="#" class="text-blueGray-500 hover:text-blueGray-800">The Tech Wizards</a>.
-        </div>
-      </div>
-    </div>
-  </div>
-</footer>
+</body>
+</html>
 
 
 </body>
